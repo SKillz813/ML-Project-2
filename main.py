@@ -5,7 +5,7 @@ Courier Loading
 import random
 import sys
 
-# ================= CONFIG =================
+# === CONFIG ===
 RANDOM_SEED = 42
 
 PARTICLES = 50
@@ -21,7 +21,7 @@ P_IMPOSSIBLE_DIM = 120000
 # ==========================================
 
 
-# ================= INPUT ==================
+# === INPUT ===
 def read_int(prompt, min_val=None):
     while True:
         try:
@@ -74,27 +74,17 @@ def collect_input():
 # ==========================================
 
 
-# ================= 2D PACKING =================
+# === 2D PACKING ===
 def can_fit_dim(pkg, truck):
-    return (
-        (pkg["l"] <= truck["tl"] and pkg["w"] <= truck["tw"]) or
-        (pkg["w"] <= truck["tl"] and pkg["l"] <= truck["tw"])
-    )
-
+    return ((pkg["l"] <= truck["tl"] and pkg["w"] <= truck["tw"]) or (pkg["w"] <= truck["tl"] and pkg["l"] <= truck["tw"]))
 
 def shelf_pack(packages, truck):
     if not packages:
         return True, []
 
-    pkgs = sorted(
-        packages,
-        key=lambda p: (max(p["l"], p["w"]), p["l"] * p["w"]),
-        reverse=True
-    )
-
+    pkgs = sorted(packages, key = lambda p: (max(p["l"], p["w"]), p["l"] * p["w"]), reverse = True)
     tl = truck["tl"]
     tw = truck["tw"]
-
     x = 0.0
     y = 0.0
     shelf_height = 0.0
@@ -150,7 +140,7 @@ def shelf_pack(packages, truck):
 # ===============================================
 
 
-# ================= PSO HELPERS ==================
+# === PSO HELPERS ===
 def decode_assignment(position, m):
     assignment = []
     for i in range(len(position)):
@@ -161,7 +151,6 @@ def decode_assignment(position, m):
             x = float(m)
         assignment.append(int(round(x)))
     return assignment
-
 
 def build_by_truck(assignment, packages, trucks):
     by_truck = {}
@@ -175,13 +164,11 @@ def build_by_truck(assignment, packages, trucks):
 
     return by_truck
 
-
 def value_density(pkg):
     if pkg["kg"] == 0:
         return pkg["v"]
     else:
         return pkg["v"] / pkg["kg"]
-
 
 def repair_overweight(assignment, packages, trucks):
     by_truck = build_by_truck(assignment, packages, trucks)
@@ -211,12 +198,11 @@ def repair_overweight(assignment, packages, trucks):
 # ===============================================
 
 
-# ================= FITNESS ==================
+# === FITNESS ===
 def evaluate(assignment, packages, trucks):
     assignment = repair_overweight(assignment, packages, trucks)
     by_truck = build_by_truck(assignment, packages, trucks)
     truck_map = {t["id"]: t for t in trucks}
-
     total_value = 0.0
     penalty = 0.0
 
@@ -248,10 +234,9 @@ def evaluate(assignment, packages, trucks):
 # ============================================
 
 
-# ================= PSO ==================
+# === PSO ===
 def pso(packages, trucks):
     random.seed(RANDOM_SEED)
-
     n = len(packages)
     m = len(trucks)
 
@@ -289,12 +274,7 @@ def pso(packages, trucks):
                 r1 = random.random()
                 r2 = random.random()
 
-                swarm_vel[k][i] = (
-                    W_INERTIA * swarm_vel[k][i]
-                    + C1 * r1 * (pbest_pos[k][i] - swarm_pos[k][i])
-                    + C2 * r2 * (gbest_pos[i] - swarm_pos[k][i])
-                )
-
+                swarm_vel[k][i] = (W_INERTIA * swarm_vel[k][i] + C1 * r1 * (pbest_pos[k][i] - swarm_pos[k][i]) + C2 * r2 * (gbest_pos[i] - swarm_pos[k][i]))
                 swarm_pos[k][i] += swarm_vel[k][i]
 
                 if swarm_pos[k][i] < 0.0:
@@ -321,7 +301,7 @@ def pso(packages, trucks):
 # ========================================
 
 
-# ================= OUTPUT =================
+# === OUTPUT ===
 def print_solution(packages, trucks, assignment, best_fit, by_truck):
     shipped = []
     unshipped = []
